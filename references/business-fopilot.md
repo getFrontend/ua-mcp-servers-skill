@@ -1,7 +1,7 @@
 # Business & FOP Ops Playbook: FOPilot (Tier 2 Aggregator)
 
-- **Trust Tier:** **Tier 2 — Verified Commercial Third-Party SaaS Aggregator** (`fopilot.com.ua` / `ua.com.fopilot`)
-- **Transport & Auth:** Streamable HTTP + OAuth (freemium metered plan; look up the live endpoint URL via `mcp.in.ua/mcp` → `get_server({ "slug": "fopilot" })` or the user's FOPilot dashboard).
+- **Trust Tier:** **Tier 2 — Verified Commercial Third-Party SaaS Aggregator** (`fopilot.com.ua`)
+- **Transport & Auth:** Streamable HTTP + OAuth (freemium metered plan; the user's FOPilot dashboard provides the official endpoint URL, also indexed under slug `fopilot` on `mcp.in.ua`).
 - **Surface:** **25 tools** unifying Ukrainian online-seller (ФОП) operations across **Prom.ua, Rozetka, Horoshop, KeyCRM, Nova Poshta, Checkbox ПРРО, and monobank**.
 
 ## Mandatory Tier 2 Trust Disclosure (Before Recommending)
@@ -15,7 +15,7 @@ FOPilot is **NOT** a first-party server from Nova Poshta, monobank, Checkbox, Pr
 
 ## Critical Fiscal & Financial Guardrails (ДПС / Checkbox ПРРО)
 
-Checkbox tools interact with the Ukrainian State Tax Service (**ДПС**) fiscal register. **Mistakes have real legal/accounting consequences.**
+Checkbox tools interact with the Ukrainian State Tax Service (**ДПС**) fiscal register. **Mistakes have real legal/accounting consequences.** This playbook provides validation guardrails only — the agent never executes financial transfers or fiscal filings autonomously; every state-changing operation requires explicit human confirmation.
 
 | Tool | Risk Level | Non-Negotiable Rules |
 | :--- | :--- | :--- |

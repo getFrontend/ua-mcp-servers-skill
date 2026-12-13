@@ -18,7 +18,7 @@
 
 1. **Timeout Idempotency Rule (Critical — Sec. 3):** If `post_shipments` (or another write call) **times out**, **NEVER automatically retry**. Always call `get_shipments` first to verify whether the shipment was already created, preventing duplicate waybills.
 2. **Estimates Only (Sec. 4):** Delivery cost and transit calculations from `post_shipments_calculations` are estimates; creating a shipment remains governed by official Nova Post delivery terms (customs, prohibited items, payment obligations).
-3. **Authorized Lawful Use Only (Secs. 1–2, 5):** Act only on the user's own or authorized account; do not bypass rate limits or collect data without permission; send only minimal personal data needed for the specific logistics operation.
+3. **Authorized Lawful Use Only (Secs. 1–2, 5):** Act only on the user's own or authorized account; respect documented rate limits and do not collect data without permission; send only minimal personal data needed for the specific logistics operation.
 
 ## Tool Map & Optimal Sequence
 
@@ -49,7 +49,7 @@ Mandatory before quoting or creating **any cross-border shipment** (e.g. Kyiv �
 - `post_shipments` *(Changes data)* — Creates a **real shipment (ТТН)**.
 - `delete_shipments_id` *(Destructive — Permanent)* — **Permanently deletes** a shipment by exact ID.
 - `get_shipments_print` *(Read-only)* — Generates official PDF labels, invoices, or international waybills and returns **temporary download links**.
-- `post_payments_number` *(Changes data)* — Generates payment links for delivery, cash on delivery (накладений платіж), or customs charges.
+- `post_payments_number` *(Changes data)* — Returns an official Nova Post payment URL for delivery, cash on delivery (накладений платіж), or customs charges for the user to inspect and pay manually; the agent never charges cards or transfers funds directly.
 
 ## Mandatory Confirmation Gate
 

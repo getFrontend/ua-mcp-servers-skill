@@ -7,6 +7,8 @@ For exact, error-free config generation across clients, you can also run:
 python3 scripts/generate_config.py --client <client> --servers <slug1,slug2>
 ```
 
+> **Credential Security:** Prefer browser OAuth 2.1 + PKCE whenever available. For API-token setups, always use environment variable references (such as `${SERPSTAT_TOKEN}`) rather than literal token values, and set environment variables yourself in your own terminal outside the agent session. Never echo, log, or paste token values into chat, and ensure `.env` and local MCP configs containing custom headers are listed in `.gitignore`.
+
 ## Verified Official Remote Endpoints (Streamable HTTP)
 
 All servers below use modern **Streamable HTTP** (not legacy `/sse`):
@@ -47,7 +49,7 @@ claude mcp add --transport http merit-legal https://law.merit.legal/mcp
 **Post-add steps:**
 1. Restart Claude Code if prompted.
 2. Run `/mcp`, select the server, choose **Authenticate**, and finish OAuth/phone login in the browser.
-3. For **Serpstat API-token mode** (no browser OAuth), pass `--header "X-Serpstat-Token: $SERPSTAT_TOKEN"` (never hardcode the token in tracked project files).
+3. For **Serpstat API-token mode** (no browser OAuth), set `SERPSTAT_TOKEN` in your own shell environment and pass single-quoted `--header 'X-Serpstat-Token: ${SERPSTAT_TOKEN}'` so the shell does not expand your secret into CLI history or tracked files.
 
 ---
 
@@ -149,17 +151,16 @@ Note VS Code uses `"servers"` (not `"mcpServers"`) and `"type": "http"`:
 # Public / OAuth remote server
 gemini mcp add -s user -t http mcp-in-ua https://mcp.in.ua/mcp
 
-# Serpstat with API token header (no browser OAuth)
+# Serpstat with API token header (set SERPSTAT_TOKEN in your own shell; Gemini CLI expands ${SERPSTAT_TOKEN} at runtime)
 gemini mcp add -s user -t http \
-  -H "X-Serpstat-Token: $SERPSTAT_TOKEN" \
+  -H 'X-Serpstat-Token: ${SERPSTAT_TOKEN}' \
   serpstat https://mcp.serpstat.com/mcp
 ```
 *(Without `-s user`, Gemini CLI writes to project `.gemini/settings.json` — never commit token headers to git!)*
 
 **Codex CLI** (`~/.codex/config.toml`):
 ```bash
-# Serpstat using environment variable (token never stored in config file)
-export SERPSTAT_TOKEN="your-serpstat-api-key"
+# Set SERPSTAT_TOKEN in your own shell profile or secret manager outside the agent session, then run:
 codex mcp add serpstat --url https://mcp.serpstat.com/mcp \
   --bearer-token-env-var SERPSTAT_TOKEN
 ```

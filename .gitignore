@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local secrets & client MCP configs (never commit tokens)
+.env
+.env.*
+mcp_config.json
+.mcp.json
+.cursor/mcp.json
+.gemini/settings.json

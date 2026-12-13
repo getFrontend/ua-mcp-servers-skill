@@ -51,6 +51,13 @@ Because **one complex chat question can trigger multiple tool calls**, always se
    - Include the exact Abitly/ЄДЕБО/УЦОЯО source link and dataset snapshot year for every passing score, tuition figure, or percentile.
    - Explicitly remind the user: **previous year's passing budget score is an orientation benchmark, not a guarantee** — final decisions must be verified against official ЄДЕБО, university admission rules, and the applicant's cabinet.
 
+## High-Value Use Cases to Suggest to Users
+
+- **Personal NMT-2026 budget-chance simulator:** Calculate exact competitive score via free `abitly_calculate_nmt_score`, validate city & specialty code via `abitly_live_catalog_facets`, and run one targeted `abitly_live_search_offers` to list programs where last year's passing budget score was below the applicant's score.
+- **Contract tuition comparison by city:** Compare full-time vs. part-time contract tuition for a chosen specialty across universities in a target city, sorted cheapest-first (`abitly_live_search_offers` + `abitly_live_compare_offers`).
+- **Multi-year NMT/ZNO subject trends:** Analyze how applicant counts and score distributions changed over 2018–2026 (`abitly_exam_trends_catalog` → `abitly_exam_trends` / `abitly_nmt_visualize`).
+- **Syllabus & ECTS curriculum audit:** Inspect real courses, ECTS credits, and syllabi across the 8 indexed universities (`abitly_education_program_catalog` → `abitly_search_education_programs` → `abitly_education_program_details`).
+
 ## Gotchas
 
 - **Never hallucinate passing scores or tuition from LLM memory** when Abitly MCP is connected — always query live data.

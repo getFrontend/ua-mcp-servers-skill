@@ -12,7 +12,7 @@
 | :--- | :--- | :--- |
 | `https://mcp.novapost.com/mcp` | **Official live operational MCP (Tier 1)** | **Default choice** for all personal & interactive assistant workflows (Ukraine + international Nova Post). |
 | `https://api-portal.novapost.com/~gitbook/mcp` | Official developer **documentation search** MCP | Only when writing code against Nova Post REST APIs — cannot track or create parcels. |
-| `@shopana/novaposhta-mcp-server` (npm stdio) | Community local wrapper over API 2.0 (`NOVA_POSHTA_API_KEY`) | **Tier 3 fallback only** when building headless/cron backend automations that cannot perform interactive OAuth. |
+| `@shopana/novaposhta-mcp-server` (npm stdio) | Community local wrapper over API 2.0 (user-managed local key) | **Tier 3 fallback only** when building headless/cron backend automations that cannot perform interactive OAuth. |
 
 ## Official Terms of Use Guardrails (`mcp.novapost.com/policies/terms`)
 

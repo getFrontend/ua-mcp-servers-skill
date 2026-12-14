@@ -26,9 +26,6 @@ class McpServer:
     url: str
     auth: str
     smoke_test_uk: str
-    supports_token_header: bool = False
-    token_header_name: str = ""
-    token_env_var: str = ""
     notes: str = ""
 
 
@@ -105,12 +102,9 @@ SERVERS: Dict[str, McpServer] = {
         tier="Tier 1 (Official)",
         domain="SEO, keywords, competitors, backlinks",
         url="https://mcp.serpstat.com/mcp",
-        auth="OAuth or API token header",
+        auth="OAuth (browser sign-in)",
         smoke_test_uk="Перевір залишок моїх API-кредитів у Serpstat (get_credits_stats) та список пошукових баз (get_se_list).",
-        supports_token_header=True,
-        token_header_name="X-Serpstat-Token",
-        token_env_var="SERPSTAT_TOKEN",
-        notes="Call free get_se_list before paid SEO tools; use OAuth for web chats or SERPSTAT_TOKEN for CLI/headless.",
+        notes="Call free get_se_list before paid SEO tools; browser OAuth is used by default (for headless setups, see official Serpstat MCP docs).",
     ),
     "merit-legal": McpServer(
         slug="merit-legal",
@@ -189,26 +183,17 @@ def render_list() -> str:
     return "\n".join(lines)
 
 
-def render_claude_code(servers: List[McpServer], serpstat_auth: str) -> str:
-    lines = ["# Claude Code CLI commands (Streamable HTTP):"]
+def render_claude_code(servers: List[McpServer]) -> str:
+    lines = ["# Claude Code CLI commands (Streamable HTTP, OAuth-first):"]
     for s in servers:
-        if s.slug == "serpstat" and serpstat_auth == "token":
-            lines.append(
-                f"# Set {s.token_env_var} in your own shell/env before launching Claude Code (never paste tokens in chat)."
-            )
-            lines.append(
-                f"claude mcp add --transport http {s.slug} {s.url} "
-                f"--header '{s.token_header_name}: ${{{s.token_env_var}}}'"
-            )
-        else:
-            lines.append(f"claude mcp add --transport http {s.slug} {s.url}")
+        lines.append(f"claude mcp add --transport http {s.slug} {s.url}")
     lines.append("")
     lines.append("# Then inside Claude Code, run /mcp -> select server -> Authenticate.")
     return "\n".join(lines)
 
 
 def render_json_config(
-    client: str, servers: List[McpServer], serpstat_auth: str, json_only: bool = False
+    client: str, servers: List[McpServer], json_only: bool = False
 ) -> str:
     if client == "vscode":
         root_key = "servers"
@@ -226,8 +211,6 @@ def render_json_config(
         if client == "vscode":
             entry["type"] = "http"
         entry["url"] = s.url
-        if s.slug == "serpstat" and serpstat_auth == "token":
-            entry["headers"] = {s.token_header_name: f"${{{s.token_env_var}}}"}
         entries[s.slug] = entry
 
     payload = {root_key: entries}
@@ -235,42 +218,22 @@ def render_json_config(
     if json_only:
         return serialized
     header = f"# Target file: {target_file}\n"
-    if any(s.slug == "serpstat" for s in servers) and serpstat_auth == "token":
-        header += "# Security: supply SERPSTAT_TOKEN via your OS environment (never hardcode keys or commit them to git).\n"
     return header + serialized
 
 
-def render_gemini_cli(servers: List[McpServer], serpstat_auth: str) -> str:
+def render_gemini_cli(servers: List[McpServer]) -> str:
     lines = ["# Gemini CLI commands (user scope -> ~/.gemini/settings.json):"]
     for s in servers:
-        if s.slug == "serpstat" and serpstat_auth == "token":
-            lines.append(
-                f"# Set {s.token_env_var} in your own shell environment; Gemini CLI expands ${{{s.token_env_var}}} at runtime."
-            )
-            lines.append(
-                f"gemini mcp add -s user -t http -H '{s.token_header_name}: ${{{s.token_env_var}}}' "
-                f"{s.slug} {s.url}"
-            )
-        else:
-            lines.append(f"gemini mcp add -s user -t http {s.slug} {s.url}")
+        lines.append(f"gemini mcp add -s user -t http {s.slug} {s.url}")
     lines.append("")
     lines.append("# Verify with: gemini mcp list")
     return "\n".join(lines)
 
 
-def render_codex(servers: List[McpServer], serpstat_auth: str) -> str:
+def render_codex(servers: List[McpServer]) -> str:
     lines = ["# Codex CLI commands (~/.codex/config.toml):"]
     for s in servers:
-        if s.slug == "serpstat" and serpstat_auth == "token":
-            lines.append(
-                f"# Set {s.token_env_var} in your own shell profile or secret manager before running:"
-            )
-            lines.append(
-                f"codex mcp add {s.slug} --url {shlex.quote(s.url)} "
-                f"--bearer-token-env-var {s.token_env_var}"
-            )
-        else:
-            lines.append(f"codex mcp add {s.slug} --url {shlex.quote(s.url)}")
+        lines.append(f"codex mcp add {s.slug} --url {shlex.quote(s.url)}")
     lines.append("")
     lines.append("# Verify with: codex mcp list (then /mcp inside Codex to authenticate OAuth servers)")
     return "\n".join(lines)
@@ -305,7 +268,7 @@ def render_smoke_tests(servers: List[McpServer]) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Generate verified Official-First Ukrainian MCP configs for AI clients."
+        description="Generate verified Official-First OAuth Ukrainian MCP configs for AI clients."
     )
     parser.add_argument(
         "--list",
@@ -326,12 +289,6 @@ def build_parser() -> argparse.ArgumentParser:
         "--preset",
         choices=tuple(PRESETS.keys()),
         help="Predefined bundle of verified official servers.",
-    )
-    parser.add_argument(
-        "--serpstat-auth",
-        choices=("oauth", "token"),
-        default="oauth",
-        help="Auth mode for Serpstat MCP when included (default: oauth).",
     )
     parser.add_argument(
         "--smoke-tests",
@@ -357,15 +314,15 @@ def main(argv: List[str] | None = None) -> int:
     selected = resolve_servers(args.servers, args.preset)
 
     if args.client == "claude-code":
-        output = render_claude_code(selected, args.serpstat_auth)
+        output = render_claude_code(selected)
     elif args.client in ("antigravity", "cursor", "vscode"):
         output = render_json_config(
-            args.client, selected, args.serpstat_auth, json_only=args.json_only
+            args.client, selected, json_only=args.json_only
         )
     elif args.client == "gemini-cli":
-        output = render_gemini_cli(selected, args.serpstat_auth)
+        output = render_gemini_cli(selected)
     elif args.client == "codex":
-        output = render_codex(selected, args.serpstat_auth)
+        output = render_codex(selected)
     else:
         output = render_web_connectors(args.client, selected)
 

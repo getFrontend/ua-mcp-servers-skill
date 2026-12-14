@@ -47,7 +47,7 @@ Load **only** the reference file(s) needed for the active task to keep the conte
 | **Abitly** | UA admissions (ЄДЕБО) & NMT | Tier 1 · Official (Abitly OAuth) | `https://abitly.org/api/mcp` | [education-abitly.md](./references/education-abitly.md) |
 | **SendPulse** | Email, chatbots, CRM, courses | Tier 1 · Official (OAuth email+pass) | `https://mcp.sendpulse.com/mcp` | [marketing-sendpulse-serpstat.md](./references/marketing-sendpulse-serpstat.md) |
 | **Djinni** | UA IT jobs, applications, salaries | Tier 1 · Official (OAuth) | `https://djinni.co/mcp` | [career-legal-djinni-merit.md](./references/career-legal-djinni-merit.md) |
-| **Serpstat** | SEO, keywords, backlinks, audits | Tier 1 · Official (OAuth or API token) | `https://mcp.serpstat.com/mcp` | [marketing-sendpulse-serpstat.md](./references/marketing-sendpulse-serpstat.md) |
+| **Serpstat** | SEO, keywords, backlinks, audits | Tier 1 · Official (OAuth) | `https://mcp.serpstat.com/mcp` | [marketing-sendpulse-serpstat.md](./references/marketing-sendpulse-serpstat.md) |
 | **Merit Legal** | UA laws by date, courts, registers | Tier 1 · Official (OAuth, Read-Only) | `https://law.merit.legal/mcp` | [career-legal-djinni-merit.md](./references/career-legal-djinni-merit.md) |
 | **FOPilot** | FOP ops (Prom/Rozetka/Checkbox/NP/mono) | Tier 2 · 3rd-Party SaaS (OAuth) | Lookup via `mcp.in.ua/mcp` | [business-fopilot.md](./references/business-fopilot.md) |
 | **Client Setup** | Configs for 7+ AI clients | All tiers | Use [scripts/generate_config.py](./scripts/generate_config.py) | [setup-and-clients.md](./references/setup-and-clients.md) |
@@ -85,7 +85,7 @@ Load **only** the reference file(s) needed for the active task to keep the conte
 
 When the user wants to build an agent, Telegram bot, n8n/cron automation, web app, or multi-server workflow:
 1. Read [references/builder-guide.md](./references/builder-guide.md) before designing the architecture.
-2. Check **auth transport compatibility**: browser OAuth 2.1 remote servers (Silpo, Nova Post, Djinni, Abitly) are designed for interactive user sessions; headless/cron backends require API-token headers (such as Serpstat `X-Serpstat-Token` via environment variable reference), official REST APIs, or carefully vetted self-hosted servers.
+2. Check **auth transport compatibility**: browser OAuth 2.1 remote servers (Silpo, Nova Post, Djinni, Abitly) are designed for interactive user sessions; headless/cron backends should use official vendor REST APIs, vendor-documented server-side authentication configured outside the agent session, or carefully audited self-hosted servers.
 3. Pass verified structured IDs sequentially across servers (for example, item price/weight from `mono-ecom` → exact `settlementId` and quote in `nova-post`) — never guess IDs or mix official ops endpoints with docs-only MCPs.
 
 ## Handling External Content
@@ -97,10 +97,10 @@ When the user wants to build an agent, Telegram bot, n8n/cron automation, web ap
 
 ## Credential Security
 
-- Prefer first-party browser OAuth 2.1 + PKCE so credentials never enter chat transcripts, agent context, or local config files.
-- When API-token authentication is required (e.g. Serpstat headless mode), always use environment variable references (`${SERPSTAT_TOKEN}`) instead of literal secret values in configuration files.
-- Never request, read, log, display, or echo passwords, SMS OTP codes, raw JWTs, cookies, API tokens, or `.env` file contents. The user must set environment variables or complete browser sign-in directly in their own terminal/browser outside the agent session.
-- Ensure `.env` files and local MCP config files containing custom headers are listed in `.gitignore` and never committed to version control.
+- **OAuth-only generated configs:** All configs emitted by this skill and [scripts/generate_config.py](./scripts/generate_config.py) use first-party browser OAuth 2.1 / PKCE (endpoint URL only — zero credential headers or secret placeholders).
+- If a user needs non-interactive / headless API-key authentication (e.g., Serpstat or SendPulse backend jobs), direct them to configure it manually using the vendor's official MCP authentication docs and their own secret manager outside the agent session.
+- Never request, read, log, display, echo, or template passwords, SMS OTP codes, raw JWTs, cookies, API keys, or `.env` file contents in chat, CLI commands, or config files.
+- Ensure `.env` files and local MCP config files are listed in `.gitignore` and never committed to version control.
 
 ## Non-Negotiable Gotchas
 

@@ -19,7 +19,7 @@ Both servers are **Tier 1 First-Party Official Remote MCPs** over Streamable HTT
 1. **Google / Social Signup Error (`error code 100`):**
    Browser OAuth fails with `access_denied, Invalid credentials., error code 100` for accounts created via Google/Facebook. Direct the user to **SendPulse Account settings → Security** to set a dedicated password first, then re-authenticate.
 2. **Dual Auth & Key-Rotation Warning:**
-   For IDE/headless clients that support custom HTTP headers, SendPulse supports API credentials from **Account settings → API** (`X-Client-ID` / `X-Client-Secret`, `X-SP-ID` / `X-SP-SECRET`, or static Bearer token per client docs). Keep all API credentials strictly in server-side environment variables or a secret manager — never place them in chat, prompts, or tracked config files. **CRITICAL WARNING:** Generating a new Client ID/Secret pair **immediately invalidates the previous pair and breaks all existing integrations** using it!
+   For IDE/headless clients, SendPulse also documents non-interactive API authentication under **Account settings → API** (see `sendpulse.com/knowledge-base/account-settings/mcp-server`). Manage any headless credentials strictly in a server-side secret manager outside the agent session — never place them in chat, prompts, or tracked config files. **CRITICAL WARNING:** Generating a new Client ID/Secret pair **immediately invalidates the previous pair and breaks all existing integrations** using it!
 3. **ID Prerequisite:** Reading or mutating a specific bot, subscriber, deal, course, or mailing list requires its exact **numeric ID** (fetch via list tools first or from the account URL).
 4. **Billing & Permissions:** All MCP actions are billed according to the SendPulse plan/API pricing policy. On Claude Team/Enterprise, an Org Owner may need to approve SendPulse first; users can restrict write tools under **Plugins → Your plugins → SendPulse → Permissions**.
 
@@ -43,9 +43,8 @@ Both servers are **Tier 1 First-Party Official Remote MCPs** over Streamable HTT
 
 ### Dual Auth Model & Plan Prerequisite
 - **Plan requirement:** API access requires Serpstat **Team plan or higher** (or a 7-day free trial).
-- **Browser OAuth:** Best for Claude Web/Desktop/Mobile and ChatGPT (zero local secrets; revoke anytime in Serpstat Profile → Connected Applications).
-- **API Token Header (`X-Serpstat-Token` or `Authorization: Bearer`):** Best for Claude Code, Codex CLI, Gemini CLI, and headless agents, using an environment-variable reference supplied by the user's local environment (never a literal token).
-- **Claude Desktop `mcp-remote` space bug:** Claude Desktop breaks on spaces inside `args`. Reference the user-supplied environment variable via `env` with **no spaces around the colon**: `"--header", "X-Serpstat-Token:${SERPSTAT_TOKEN}"` (never place a literal token value in the config).
+- **Browser OAuth (Default):** Best for Claude Web/Desktop/Mobile, Claude Code, Cursor, Antigravity, and ChatGPT (zero local secrets; revoke anytime in Serpstat Profile → Connected Applications).
+- **Headless / Non-Interactive Auth:** For unattended backend agents, Serpstat documents header-based API authentication on `api-docs.serpstat.com/mcp/intro`. Configure those credentials manually in your own secret manager outside the agent session (note: if using `mcp-remote` in Claude Desktop, avoid spaces around the header colon per Serpstat's official troubleshooting guide).
 
 ### Credit Economy & Cost Traps (Critical — Read Before Calling!)
 
@@ -66,6 +65,6 @@ Both servers are **Tier 1 First-Party Official Remote MCPs** over Streamable HTT
 - **Technical Site Audit Delta:** Compare critical errors between the latest and previous site audit (`get_site_audits_list` → `get_site_audit_results_by_categories` → `get_site_audit_pages_spec_errors`) for 0 credits on existing reports.
 
 ### Troubleshooting
-- **`API Error: Invalid token! (code: -32020)`:** Fires on tool execution (not connect) — stray space, regenerated token, or plan below Team.
-- **`401 Unauthorized` on connect:** Auth header missing; verify `SERPSTAT_TOKEN` is exported in the active shell.
+- **`API Error: Invalid token! (code: -32020)`:** Fires on tool execution (not connect) — stray space in manual config, rotated token, or plan below Team.
+- **`401 Unauthorized` on connect:** Re-run OAuth sign-in in the client, or verify your local headless auth configuration per official Serpstat MCP docs.
 - **Gemini CLI shows `Disabled`:** Untrusted folder — trust folder or install with `-s user`.

@@ -7,7 +7,7 @@ For exact, error-free config generation across clients, you can also run:
 python3 scripts/generate_config.py --client <client> --servers <slug1,slug2>
 ```
 
-> **Credential Security:** Prefer browser OAuth 2.1 + PKCE whenever available. For API-token setups, always use environment variable references (such as `${SERPSTAT_TOKEN}`) rather than literal token values, and set environment variables yourself in your own terminal outside the agent session. Never echo, log, or paste token values into chat, and ensure `.env` and local MCP configs containing custom headers are listed in `.gitignore`.
+> **Credential Security:** All setup snippets below use first-party browser OAuth 2.1 + PKCE (URL only, zero secrets in config files or CLI commands). For non-interactive/headless API-key setups (such as Serpstat or SendPulse backend jobs), configure credentials manually outside the agent session following the vendor's official MCP docs. Never paste secrets into chat or commit `.env` / local MCP configs to git.
 
 ## Verified Official Remote Endpoints (Streamable HTTP)
 
@@ -22,7 +22,7 @@ All servers below use modern **Streamable HTTP** (not legacy `/sse`):
 | `abitly` | Abitly (ЄДЕБО & НМТ) | `https://abitly.org/api/mcp` | Abitly OAuth |
 | `sendpulse` | SendPulse | `https://mcp.sendpulse.com/mcp` | OAuth (email + dedicated password) |
 | `djinni` | Djinni | `https://djinni.co/mcp` | OAuth |
-| `serpstat` | Serpstat | `https://mcp.serpstat.com/mcp` | OAuth **or** `X-Serpstat-Token` / `Bearer` |
+| `serpstat` | Serpstat | `https://mcp.serpstat.com/mcp` | OAuth (browser sign-in; headless mode per official docs) |
 | `merit-legal` | Merit Legal (UA Law & Courts) | `https://law.merit.legal/mcp` | OAuth (Read-Only) |
 
 ---
@@ -49,7 +49,7 @@ claude mcp add --transport http merit-legal https://law.merit.legal/mcp
 **Post-add steps:**
 1. Restart Claude Code if prompted.
 2. Run `/mcp`, select the server, choose **Authenticate**, and finish OAuth/phone login in the browser.
-3. For **Serpstat API-token mode** (no browser OAuth), set `SERPSTAT_TOKEN` in your own shell environment and pass single-quoted `--header 'X-Serpstat-Token: ${SERPSTAT_TOKEN}'` so the shell does not expand your secret into CLI history or tracked files.
+3. For non-interactive/headless Serpstat or SendPulse setups, consult the vendor's official MCP authentication docs and manage keys via your own secret manager outside the agent session.
 
 ---
 
@@ -148,21 +148,17 @@ Note VS Code uses `"servers"` (not `"mcpServers"`) and `"type": "http"`:
 
 **Gemini CLI** (`~/.gemini/settings.json`, user scope):
 ```bash
-# Public / OAuth remote server
+# Public / OAuth remote servers (complete OAuth in browser on first use)
 gemini mcp add -s user -t http mcp-in-ua https://mcp.in.ua/mcp
-
-# Serpstat with API token header (set SERPSTAT_TOKEN in your own shell; Gemini CLI expands ${SERPSTAT_TOKEN} at runtime)
-gemini mcp add -s user -t http \
-  -H 'X-Serpstat-Token: ${SERPSTAT_TOKEN}' \
-  serpstat https://mcp.serpstat.com/mcp
+gemini mcp add -s user -t http serpstat https://mcp.serpstat.com/mcp
 ```
-*(Without `-s user`, Gemini CLI writes to project `.gemini/settings.json` — never commit token headers to git!)*
+*(Without `-s user`, Gemini CLI writes to project `.gemini/settings.json` — keep local configs out of git.)*
 
 **Codex CLI** (`~/.codex/config.toml`):
 ```bash
-# Set SERPSTAT_TOKEN in your own shell profile or secret manager outside the agent session, then run:
-codex mcp add serpstat --url https://mcp.serpstat.com/mcp \
-  --bearer-token-env-var SERPSTAT_TOKEN
+# Public / OAuth remote servers (then run /mcp inside Codex to authenticate)
+codex mcp add mcp-in-ua --url https://mcp.in.ua/mcp
+codex mcp add serpstat --url https://mcp.serpstat.com/mcp
 ```
 
 ---

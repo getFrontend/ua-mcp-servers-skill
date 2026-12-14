@@ -25,6 +25,12 @@ All servers below use modern **Streamable HTTP** (not legacy `/sse`):
 | `serpstat` | Serpstat | `https://mcp.serpstat.com/mcp` | OAuth (browser sign-in; headless mode per official docs) |
 | `merit-legal` | Merit Legal (UA Law & Courts) | `https://law.merit.legal/mcp` | OAuth (Read-Only) |
 
+### Official Directory-Only Connectors (No Public Standalone URL Yet)
+
+| Slug | Service | Where to Connect | Notes |
+| :--- | :--- | :--- | :--- |
+| `uklon` | Uklon (Уклон) | Built-in **ChatGPT** & **Claude** Connectors catalogs only | No public standalone HTTP MCP URL published yet — **do not invent a URL** for CLI/IDE clients. Estimates & car-class comparison only; ride booking happens in the Uklon app via «Відкрити маршрут в Uklon». |
+
 ---
 
 ## 1. Claude Code (CLI)
@@ -129,8 +135,8 @@ Note VS Code uses `"servers"` (not `"mcpServers"`) and `"type": "http"`:
 
 ## 5. Claude Web / Desktop
 
-1. Open **Customize → Connectors** (or **Plugins → Connectors**).
-2. For **SendPulse**, search directly in the official Connectors catalog and click **Add** (on Claude Team/Enterprise, an Org Owner may need to approve it first).
+1. Open **Settings → Plugins / Connectors** (or **Customize → Connectors**).
+2. For **SendPulse** and **Uklon**, search directly in the official Connectors catalog and click **Connect / Add** (on Claude Team/Enterprise, an Org Owner may need to approve it first). **Uklon** is currently available only through this built-in directory (no standalone custom URL yet).
 3. For **MCP in UA**, **Silpo**, **Nova Post**, **mono-ecom**, **Abitly**, **Djinni**, **Serpstat**, or **Merit Legal**, click **+ → Add custom connector**, enter a short name, paste the exact URL from the table above, and complete browser OAuth / phone login.
 4. **Free plan quota tip:** Free Claude accounts may allow only 1 custom connector at a time. Recommend connecting either the single active service or `https://mcp.in.ua/mcp` for discovery first.
 
@@ -138,9 +144,9 @@ Note VS Code uses `"servers"` (not `"mcpServers"`) and `"type": "http"`:
 
 ## 6. ChatGPT (Web / Desktop)
 
-1. Open **Settings → Plugins / Connectors** (requires an account/plan with custom MCP connector support).
-2. Add a custom MCP connector with a clear name and the exact HTTPS URL.
-3. Complete OAuth or phone sign-in in the browser popup and approve requested scopes.
+1. Open **Plugins / Connectors** (`Плагіни` / **Settings → Plugins / Connectors**).
+2. For **Uklon**, search **Uklon** directly in the built-in Connectors catalog and click **Connect** (`Підключити`) — no custom URL is required or published yet.
+3. For other Tier 0/1 servers (requires an account/plan with custom MCP connector support), add a custom MCP connector with a clear name and the exact HTTPS URL from the table above, then complete OAuth or phone sign-in in the browser popup and approve requested scopes.
 
 ---
 
@@ -170,6 +176,7 @@ Give the user the matching read-only verification prompt right after setup:
 - **MCP in UA:** `"Знайди офіційні віддалені MCP-сервери для українських банків і фінансів."`
 - **Silpo:** `"Перевір мій баланс балабонусів у Сільпо та доступні слоти доставки на збережену адресу."`
 - **Nova Post:** `"Знайди найближчі поштомати Нової пошти у Києві біля Хрещатика."`
+- **Uklon:** `"Розрахуй орієнтовну вартість поїздки Uklon у Києві від Південного вокзалу до Хрещатика та порівняй класи авто."`
 - **mono-ecom:** `"Покажи мої останні замовлення в monoмаркеті або активні оголошення на monoбазарі."`
 - **Abitly:** `"Використай Abitly MCP. Перевір мій статус доступу та залишок кредитів."`
 - **SendPulse:** `"Покажи список моїх адресних книг і активних чат-ботів у SendPulse (нічого не надсилай)."`

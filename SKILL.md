@@ -5,10 +5,10 @@ description: >-
   Context Protocol (MCP) servers using a strict Official-First trust hierarchy.
   Use whenever the user wants to connect, troubleshoot, use, or build apps and
   automations on top of Ukrainian MCP servers — including Silpo (Сільпо),
-  Nova Post / Nova Poshta (Нова пошта), monobank (monoмаркет / monoбазар),
-  Abitly, SendPulse, Djinni, Serpstat, Merit Legal, FOPilot, or asks which
-  Ukrainian services have official MCP support or how to discover them via
-  mcp.in.ua.
+  Nova Post / Nova Poshta (Нова пошта), Uklon (Уклон), monobank (monoмаркет /
+  monoбазар), Abitly, SendPulse, Djinni, Serpstat, Merit Legal, FOPilot, or
+  asks which Ukrainian services have official MCP support or how to discover
+  them via mcp.in.ua.
 ---
 
 # ua-mcp-servers-skill
@@ -43,6 +43,7 @@ Load **only** the reference file(s) needed for the active task to keep the conte
 | **MCP in UA Catalog** | Live discovery (99+ UA servers) | Tier 0 · Public Read-Only (No auth) | `https://mcp.in.ua/mcp` | [trust-and-discovery.md](./references/trust-and-discovery.md) |
 | **Silpo (Сільпо)** | Grocery retail, cart, loyalty | Tier 1 · Official (OAuth 2.1 + PKCE) | `https://mcp.silpo.ua/mcp` | [retail-silpo-monoecom.md](./references/retail-silpo-monoecom.md) |
 | **Nova Post (Нова пошта)** | Domestic & international delivery | Tier 1 · Official (OAuth 2.1 / OIDC) | `https://mcp.novapost.com/mcp` | [logistics-novapost.md](./references/logistics-novapost.md) |
+| **Uklon (Уклон)** | Urban mobility, fare estimates & car classes | Tier 1 · Official (ChatGPT & Claude Catalog) | Official ChatGPT / Claude Connectors *(no public URL yet)* | [mobility-uklon.md](./references/mobility-uklon.md) |
 | **monobank (`mono-ecom`)** | monoмаркет & monoбазар only | Tier 1 · Official (Phone auth) | `https://ai.monoecom.tech/mcp` | [retail-silpo-monoecom.md](./references/retail-silpo-monoecom.md) |
 | **Abitly** | UA admissions (ЄДЕБО) & NMT | Tier 1 · Official (Abitly OAuth) | `https://abitly.org/api/mcp` | [education-abitly.md](./references/education-abitly.md) |
 | **SendPulse** | Email, chatbots, CRM, courses | Tier 1 · Official (OAuth email+pass) | `https://mcp.sendpulse.com/mcp` | [marketing-sendpulse-serpstat.md](./references/marketing-sendpulse-serpstat.md) |
@@ -108,4 +109,5 @@ When the user wants to build an agent, Telegram bot, n8n/cron automation, web ap
 - **Separate lookalike endpoints:**
   - `https://ai.monoecom.tech/mcp` = shopping (`monoмаркет`/`monoбазар`), **not** personal banking statements.
   - `https://mcp.novapost.com/mcp` = live logistics operations, **not** `https://api-portal.novapost.com/~gitbook/mcp` (developer docs search).
+- **Respect directory-only connectors:** **Uklon** is currently distributed exclusively through the built-in ChatGPT and Claude Connectors catalogs (no public standalone HTTP URL yet — never invent one for CLI/IDE configs, and clearly state that booking/ETA happen in the Uklon app via «Відкрити маршрут в Uklon»).
 - **Be honest about real ecosystem gaps:** Never hallucinate an MCP URL for services without one (such as DTEK/Yasno power outage schedules, Ukrzaliznytsia tickets, Diia, Work.ua/robota.ua, Helsi, Tabletki.ua, or real-time air-raid alerts). Check [references/trust-and-discovery.md](./references/trust-and-discovery.md) for current gaps vs. community workarounds.
